@@ -1,0 +1,6 @@
+# 프록시 목록 (한 줄에 하나씩)
+# 형식: host:port 또는 user:pass@host:port
+# 예시:
+# 127.0.0.1:1080
+# user:pass@proxy.example.com:8080
+

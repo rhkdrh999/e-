@@ -1,0 +1,9 @@
+{
+  "channel_url": "https://kick.com/ggmmm1",
+  "channel_id": 0,
+  "channel_name": "ggmmm1",
+  "target_bots": 250,
+  "proxy_file": "proxies.txt",
+  "concurrent": 10
+}
+

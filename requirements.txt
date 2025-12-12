@@ -1,0 +1,22 @@
+# Python 백엔드 의존성 (2025년 10월 기준 최신 버전)
+# Flask 웹 프레임워크
+flask>=3.1.2
+flask-cors>=5.0.0
+
+# WebSocket 클라이언트
+websockets>=14.1
+
+# HTTP 클라이언트
+requests>=2.32.3
+
+# 환경 변수 관리
+python-dotenv>=1.0.1
+
+# 비동기 파일 I/O
+aiofiles>=24.1.0
+
+# 진행률 표시
+tqdm>=4.67.1
+
+# 로깅
+loguru>=0.7.3

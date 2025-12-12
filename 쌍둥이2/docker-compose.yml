@@ -1,0 +1,11 @@
+version: '3.8'
+
+services:
+  kick-viewbot:
+    build: .
+    container_name: kick-fake-views
+    volumes:
+      - ./config.json:/app/config.json
+      - ./proxies.txt:/app/proxies.txt
+    restart: unless-stopped
+

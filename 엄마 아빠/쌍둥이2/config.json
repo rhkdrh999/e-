@@ -1,0 +1,8 @@
+{
+  "channel_id": 72572772,
+  "channel_name": "slotlife-eng-official",
+  "target_bots": 100,
+  "proxy_file": "proxies.txt",
+  "concurrent": 10
+}
+
