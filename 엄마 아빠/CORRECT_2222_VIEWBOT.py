@@ -207,6 +207,7 @@ import random
 import time
 from datetime import datetime
 from pathlib import Path
+import httpx
 
 # 로깅 설정
 logging.basicConfig(
@@ -311,35 +312,34 @@ class Correct2222Viewbot:
             logger.error(f"토큰 로드 에러: {e}")
             return False
     
-    def get_viewer_token(self):
-        """Viewer 토큰 획득 (websockets.kick.com/viewer/v1/token)"""
+    async def get_viewer_token(self):
+        """Viewer 토큰 획득 (비동기, websockets.kick.com/viewer/v1/token)"""
         try:
-            import tls_client
-            session = tls_client.Session(
-                client_identifier="chrome_131",
-                random_tls_extension_order=True
-            )
-            session.headers.update({
-                'Accept': 'application/json',
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-                'Accept-Language': 'ko-KR,ko;q=0.9,en;q=0.8',
-                'Referer': 'https://kick.com/',
-                'Origin': 'https://kick.com',
-            })
-            
-            # kick.com 접속으로 세션 초기화
-            session.get("https://kick.com")
-            
-            # X-CLIENT-TOKEN 추가 후 토큰 요청
-            session.headers["X-CLIENT-TOKEN"] = self.client_token
-            resp = session.get(VIEWER_TOKEN_URL)
-            
-            if resp.status_code != 200:
-                logger.error(f"Viewer 토큰 획득 실패: {resp.text}")
-                return None
-            
-            viewer_token = resp.json().get("data", {}).get("token")
-            return viewer_token
+            # httpx를 사용한 비동기 HTTP 요청
+            async with httpx.AsyncClient(
+                headers={
+                    'Accept': 'application/json',
+                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+                    'Accept-Language': 'ko-KR,ko;q=0.9,en;q=0.8',
+                    'Referer': 'https://kick.com/',
+                    'Origin': 'https://kick.com',
+                    'X-CLIENT-TOKEN': self.client_token
+                },
+                timeout=10.0,
+                follow_redirects=True
+            ) as client:
+                # kick.com 접속으로 세션 초기화
+                await client.get("https://kick.com")
+                
+                # Viewer 토큰 요청
+                resp = await client.get(VIEWER_TOKEN_URL)
+                
+                if resp.status_code != 200:
+                    logger.error(f"Viewer 토큰 획득 실패: {resp.text}")
+                    return None
+                
+                viewer_token = resp.json().get("data", {}).get("token")
+                return viewer_token
         except Exception as e:
             logger.error(f"Viewer 토큰 획득 오류: {e}")
             return None
@@ -384,8 +384,8 @@ class Correct2222Viewbot:
                 if not self.client_token:
                     raise ValueError("X-CLIENT-TOKEN이 없음")
 
-                # Viewer 토큰 획득
-                viewer_token = self.get_viewer_token()
+                # Viewer 토큰 획득 (비동기)
+                viewer_token = await self.get_viewer_token()
                 if not viewer_token:
                     raise ValueError("Viewer 토큰 획득 실패")
 

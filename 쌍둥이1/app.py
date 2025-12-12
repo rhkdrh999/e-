@@ -15,6 +15,7 @@ import warnings
 warnings.filterwarnings("ignore")
 os.environ['FLASK_ENV'] = 'production'
 os.environ['WERKZEUG_RUN_MAIN'] = 'true'
+# WERKZEUG_SERVER_FD 환경 변수 제거 (오류 방지)
 if 'WERKZEUG_SERVER_FD' in os.environ:
     del os.environ['WERKZEUG_SERVER_FD']
 
@@ -40,7 +41,18 @@ HTML_TEMPLATE = """
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>쌍둥이1 - Kick 뷰봇 대시보드</title>
+    <script>
+        // 서비스 워커 비활성화
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function(registrations) {
+                for(let registration of registrations) {
+                    registration.unregister();
+                }
+            });
+        }
+    </script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
